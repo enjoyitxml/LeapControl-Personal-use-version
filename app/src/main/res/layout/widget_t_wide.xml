@@ -287,7 +287,7 @@
                     android:contentDescription="解锁"
                     android:padding="6dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_qc_unlock" />
+                    android:src="@drawable/ic_widget_unlock" />
             </LinearLayout>
 
             <ImageView
@@ -314,7 +314,7 @@
                     android:contentDescription="上锁"
                     android:padding="6dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_qc_lock" />
+                    android:src="@drawable/ic_widget_lock" />
             </LinearLayout>
 
             <ImageView
@@ -368,7 +368,7 @@
                     android:contentDescription="后备箱"
                     android:padding="6dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_qc_trunk" />
+                    android:src="@drawable/ic_widget_trunk" />
             </LinearLayout>
 
             <ImageView
@@ -395,7 +395,7 @@
                     android:contentDescription="鸣笛寻车"
                     android:padding="6dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_qc_horn" />
+                    android:src="@drawable/ic_widget_horn" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

@@ -95,27 +95,41 @@ object WidgetButtonLayout {
  * @param title 中文标签（写进 `setContentDescription`，也是配置页里显示的名字）
  * @param action 广播 action 字符串。前 5 个沿用 [VehicleWidget] 里既有的常量值，后续新增的与
  *   `VehicleWidget.ACTIONS` / `VehicleWidgetProvider` 的 `when` 一一对应。
- * @param iconRes 复用现成的 `ic_qc_*` 图标；唯一例外是空调 —— 雪花在冬天看着冷，
- *   小组件里换成三叶风扇（`ic_widget_ac_fan`，位图，见 [AC] 那行的说明）。
+ * @param iconRes 一律走 `ic_widget_*` **位图**（240px，与 24 视口 1:10 对应），
+ *   不再直接引用矢量 `ic_qc_*`。原因见下方「为什么小组件按键必须用位图」。
  */
 enum class WidgetButtonId(
     val title: String,
     val action: String,
     val iconRes: Int,
 ) {
-    UNLOCK("解锁", "com.leapcontrol.app.widget.UNLOCK", R.drawable.ic_qc_unlock),
-    LOCK("上锁", "com.leapcontrol.app.widget.LOCK", R.drawable.ic_qc_lock),
-    // 空调：小组件里不用雪花（冬天看着冷），换成三叶风扇。
-    // 这张是**位图**不是矢量：图形取 78% 画布、与同组线稿图标的外接框一致，
-    // 渲染走 setImageViewResource + setColorFilter（SRC_ATOP 只换颜色、保留抗锯齿），
-    // 位图跨进程到桌面进程染色比矢量稳；首页 / 右上角提示仍是雪花，两边互不影响。
+    UNLOCK("解锁", "com.leapcontrol.app.widget.UNLOCK", R.drawable.ic_widget_unlock),
+    LOCK("上锁", "com.leapcontrol.app.widget.LOCK", R.drawable.ic_widget_lock),
+    // 空调：小组件里不用雪花（冬天看着冷），换成四叶风扇。
     AC("空调", "com.leapcontrol.app.widget.TOGGLE_AC", R.drawable.ic_widget_ac_fan),
-    TRUNK("后备箱", "com.leapcontrol.app.widget.TOGGLE_TRUNK", R.drawable.ic_qc_trunk),
-    HORN("鸣笛寻车", "com.leapcontrol.app.widget.HORN", R.drawable.ic_qc_horn),
-    WINDOW("车窗", "com.leapcontrol.app.widget.WINDOW", R.drawable.ic_qc_window),
-    BATTERY_PREHEAT("电池预热", "com.leapcontrol.app.widget.BATTERY_PREHEAT", R.drawable.ic_qc_preheat),
-    SUNSHADE("遮阳帘", "com.leapcontrol.app.widget.SUNSHADE", R.drawable.ic_qc_sunshade),
+    TRUNK("后备箱", "com.leapcontrol.app.widget.TOGGLE_TRUNK", R.drawable.ic_widget_trunk),
+    HORN("鸣笛寻车", "com.leapcontrol.app.widget.HORN", R.drawable.ic_widget_horn),
+    WINDOW("车窗", "com.leapcontrol.app.widget.WINDOW", R.drawable.ic_widget_window),
+    BATTERY_PREHEAT("电池预热", "com.leapcontrol.app.widget.BATTERY_PREHEAT", R.drawable.ic_widget_preheat),
+    SUNSHADE("遮阳帘", "com.leapcontrol.app.widget.SUNSHADE", R.drawable.ic_widget_sunshade),
     // 哨兵模式：指令解析直接复用首页那份 ControlActions.resolveCommand("sentry", status)，
     // 见 VehicleWidgetProvider.execute。默认五格里没有它，需要的人在「控车按钮」里自行替换。
-    SENTRY("哨兵模式", "com.leapcontrol.app.widget.SENTRY", R.drawable.ic_qc_sentry),
+    SENTRY("哨兵模式", "com.leapcontrol.app.widget.SENTRY", R.drawable.ic_widget_sentry),
 }
+
+/*
+ * 为什么小组件按键必须用位图（2026-12-01 用户反馈「更新系统后按键变模糊，只有空调清晰」）
+ *
+ * RemoteViews 是跨进程的：图标资源交到桌面进程后，部分 ROM（HyperOS 新版实测）不再按
+ * ImageView 的显示尺寸重新光栅化矢量，而是先按 drawable 的 **intrinsic 尺寸**（这些矢量是
+ * 24dp）渲成一张小位图，再放大到按键尺寸。24dp 在 3x 屏只有 72px，按键内容区却要 78px 以上，
+ * 放大后描边边缘就是一大片半透明灰带、曲线呈阶梯状 —— 也就是「糊」。
+ *
+ * 空调那颗一直是 PNG，走的是解码后缩小，所以从没糊过 —— 这跟 `wg_logo` 必须用位图是同一个
+ * 成因（矢量跨进程后不可靠，见 VehicleWidget 里车标那段的注释）。
+ *
+ * 所以这里把 8 颗线稿也按 1:10 渲成 240px 位图放进 `drawable-nodpi`（不随密度缩放）：
+ * 240px → 按键内容区 78px（3x）或 104px（4x）都是**缩小**，边缘就实了。
+ * 源图仍是 `ic_qc_*.xml`，改图形请先改矢量、再重新栅格化，两边不要各改各的 ——
+ * 首页 / 设置页 / 右上角提示用的仍是矢量（那是自家进程绘制，不受这个坑影响）。
+ */

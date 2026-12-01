@@ -296,6 +296,45 @@ class WidgetButtonLayoutTest {
         }
     }
 
+    /**
+     * 按键图标必须是位图，不能回退成矢量。
+     *
+     * RemoteViews 跨进程交给桌面后，部分 ROM 会按 drawable 的 intrinsic 尺寸（矢量是 24dp）
+     * 先栅格化再放大到按键尺寸，24dp 在 3x 屏只有 72px，放大后描边就糊成一片灰带
+     * （2026-12-01 用户升级 HyperOS 后反馈「只有空调清晰」—— 空调那颗本来就是 PNG）。
+     *
+     * 所以这里钉死：9 个动作全部指向 `drawable-nodpi/ic_widget_*.png`，布局里也不许再出现
+     * 矢量 `ic_qc_*`。首页 / 设置页用矢量不受影响（自家进程绘制，没有跨进程放大这一层）。
+     */
+    @Test
+    fun `九个按键图标都是高分辨率位图而不是矢量`() {
+        val src = read("app/src/main/java/com/leapcontrol/app/widget/WidgetButtonLayout.kt")
+        assertEquals(
+            "WidgetButtonLayout 里还有矢量图标，跨进程会被放大糊掉",
+            0, Regex("R[.]drawable[.]ic_qc_").findAll(src).count(),
+        )
+        assertEquals(
+            "9 个动作必须各指向一张 ic_widget_* 位图",
+            9, Regex("R[.]drawable[.]ic_widget_").findAll(src).count(),
+        )
+
+        val pngs = File(projectDir, "app/src/main/res/drawable-nodpi")
+            .listFiles { f -> f.name.startsWith("ic_widget_") && f.name.endsWith(".png") }
+            .orEmpty().map { it.name }.toSet()
+        listOf(
+            "unlock", "lock", "ac_fan", "trunk", "horn",
+            "window", "preheat", "sunshade", "sentry",
+        ).forEach { assertTrue("缺位图 ic_widget_$it.png", "ic_widget_$it.png" in pngs) }
+
+        listOf(
+            "widget_a.xml", "widget_a_wide.xml", "widget_d.xml",
+            "widget_d_wide.xml", "widget_t.xml", "widget_t_wide.xml",
+        ).forEach { name ->
+            val xml = read("app/src/main/res/layout/$name")
+            assertFalse("$name 里的按键图标退回矢量了", xml.contains("@drawable/ic_qc_"))
+        }
+    }
+
     /** 从 `private fun <name>` 起，按花括号配对截出整个函数体（含表达式体 `= when {}`）。 */
     private fun functionBody(source: String, name: String): String {
         val start = source.indexOf("private fun $name")
