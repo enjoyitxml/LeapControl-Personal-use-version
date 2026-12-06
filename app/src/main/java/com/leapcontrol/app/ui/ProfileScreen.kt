@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -65,6 +66,14 @@ import kotlinx.coroutines.launch
 
 /** 入口卡片之间的间距：整页要在尽量少滚动的前提下看完，12dp 收到 8dp。 */
 private val ITEM_GAP = 8.dp
+
+/**
+ * 页脚联系方式（2026-12-06 用户要求）。
+ *
+ * 完整版与公开版**都显示**，所以它不带任何 `PERSONAL_EDITION` 分支 ——
+ * 两版共用一句文案，改这里两版一起变。
+ */
+private const val AUTHOR_CONTACT: String = "作者QQ：1152428830，一起交流学习"
 
 /**
  * 「我的」页面：入口列表 —— 设置 / 个性化 / 玩法说明 / 关于，
@@ -376,6 +385,21 @@ fun ProfileScreen(
                 Spacer(Modifier.height(ITEM_GAP))
                 UsageNoticeCard()
             }
+
+            // 页脚：作者联系方式。
+            // 做成一行居中浅灰署名而不是第 N 张入口卡 —— 它不可点，套卡片会被当成入口，
+            // 也会跟上面「使用范围」那张卡抢视觉重心。留白比卡片间距大一档（18dp），
+            // 让它明显落在页面末尾而不是接着长出来的列表项。
+            Spacer(Modifier.height(18.dp))
+            Text(
+                text = AUTHOR_CONTACT,
+                modifier = Modifier.fillMaxWidth(),
+                color = LocalAppColors.current.textSecondary.copy(alpha = 0.75f),
+                fontSize = 11.sp,
+                // 小字号必须显式给行高，窄屏折行时才不会挤成一坨
+                lineHeight = 16.sp,
+                textAlign = TextAlign.Center,
+            )
 
             Spacer(Modifier.height(10.dp))
 
