@@ -148,8 +148,15 @@ def public_notes(root: str, version: str) -> str:
     tpl = open(os.path.join(root, "docs/public/release-notes.md"), encoding="utf-8").read()
     if "{{CHANGELOG}}" not in tpl:
         raise Fail("docs/public/release-notes.md 必须包含 {{CHANGELOG}} 占位符，不许把正文写死在模板里")
-    return tpl.replace("{{VERSION}}", version).replace(
+    out = tpl.replace("{{VERSION}}", version).replace(
         "{{CHANGELOG}}", changelog_body(root, version))
+    # 公开仓库里不许出现「另一版」的存在：说明是直接从 CHANGELOG 里抄的，
+    # 手写说明时顺手写一句「完整版与公开版都改了什么」就会原样贴到公开 Release 上
+    # （2026-12-06 v2.7.2 就出现过，只能线上 PATCH 修补）。这里做最后一道拦截。
+    for bad in ("完整版", "私有版本", "私有仓库"):
+        if bad in out:
+            raise Fail(f"公开版说明里出现了「{bad}」——公开 Release 不提两个版本的关系，请改 docs/release-notes")
+    return out
 
 
 def patched_widget_layout(src: str) -> str:
